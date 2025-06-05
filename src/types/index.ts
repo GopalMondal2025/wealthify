@@ -1,0 +1,31 @@
+export interface IncomeSource {
+  id: string;
+  name: string;
+  amount: number;
+  type: 'salary' | 'investment' | 'business' | 'other';
+  frequency: 'monthly' | 'yearly' | 'one-time';
+}
+
+export interface Expense {
+  id: string;
+  name: string;
+  amount: number;
+  category: 'tax' | 'mortgage' | 'loan' | 'credit' | 'retail' | 'other';
+  dueDate?: Date;
+}
+
+export interface Asset {
+  id: string;
+  name: string;
+  value: number;
+  type: 'stock' | 'fund' | 'realestate' | 'business' | 'other';
+  purchaseDate?: Date;
+}
+
+export interface Liability {
+  id: string;
+  name: string;
+  amount: number;
+  type: 'mortgage' | 'loan' | 'credit' | 'other';
+  interestRate?: number;
+}

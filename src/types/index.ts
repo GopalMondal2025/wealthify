@@ -3,7 +3,7 @@ export interface IncomeSource {
   name: string;
   amount: number;
   type: 'salary' | 'investment' | 'business' | 'other';
-  frequency: 'monthly' | 'yearly' | 'one-time';
+  frequency: string;
 }
 
 export interface Expense {

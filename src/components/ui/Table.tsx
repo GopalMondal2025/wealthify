@@ -30,9 +30,21 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate }: TableProps<
     if (!onRowUpdate) return;
 
     const oldItem = data[rowIndex];
+    let newValue = editValue;
+    
+    if (column === 'amount') {
+      newValue = parseFloat(editValue);
+    } else if (column === 'frequency') {
+      // Validate frequency format (e.g., "12 months" or "yearly")
+      if (!editValue.match(/^\d+\s+months$|^yearly$/)) {
+        alert('Please enter frequency as "X months" or "yearly"');
+        return;
+      }
+    }
+
     const newItem = {
       ...oldItem,
-      [column]: column === 'amount' ? parseFloat(editValue) : editValue,
+      [column]: newValue,
     };
 
     onRowUpdate(oldItem, newItem);
@@ -56,6 +68,7 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate }: TableProps<
             onChange={(e) => setEditValue(e.target.value)}
             className="w-full px-2 py-1 border rounded"
             autoFocus
+            placeholder={column.accessor === 'frequency' ? 'e.g., "12 months" or "yearly"' : ''}
           />
           <button
             onClick={() => handleSave(rowIndex, column.accessor)}

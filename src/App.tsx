@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { PlusCircle, DollarSign, CreditCard, Wallet, Plus, PenLine } from 'lucide-react';
+import { PlusCircle, DollarSign, CreditCard, Wallet, Plus, BarChart } from 'lucide-react';
 import { Card } from './components/ui/Card';
 import { Button } from './components/ui/Button';
 import { Table } from './components/ui/Table';
+import { FinancialChart } from './components/FinancialChart';
 import { formatCurrency } from './utils/formatters';
 import type { IncomeSource, Expense, Asset, Liability, CustomTable } from './types';
 
@@ -10,15 +11,21 @@ function App() {
   const [activeTab, setActiveTab] = React.useState<'income' | 'expenses' | 'assets' | 'liabilities'>('income');
   const [customTables, setCustomTables] = React.useState<CustomTable[]>([]);
   const [showNewTableModal, setShowNewTableModal] = React.useState(false);
+  const [showChart, setShowChart] = useState(false);
+  
   const [incomeData, setIncomeData] = useState<IncomeSource[]>([
-    { id: '1', name: 'Salary', amount: 5000, type: 'salary', frequency: 'monthly' },
-    { id: '2', name: 'Investments', amount: 1000, type: 'investment', frequency: 'monthly' },
+    { id: '1', name: 'Salary', amount: 5000, type: 'salary', frequency: '12 months' },
+    { id: '2', name: 'Investments', amount: 1000, type: 'investment', frequency: 'yearly' },
   ]);
 
   const [expenseData, setExpenseData] = useState<Expense[]>([
     { id: '1', name: 'Rent', amount: 1500, category: 'mortgage' },
     { id: '2', name: 'Car Payment', amount: 400, category: 'loan' },
   ]);
+
+  const totalIncome = incomeData.reduce((sum, item) => sum + item.amount, 0);
+  const totalExpenses = expenseData.reduce((sum, item) => sum + item.amount, 0);
+  const netCashFlow = totalIncome - totalExpenses;
 
   const incomeColumns = [
     { header: 'Name', accessor: 'name' as const, editable: true },
@@ -54,11 +61,25 @@ function App() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Financial Dashboard</h1>
-          <Button onClick={handleAddTable}>
-            <PlusCircle className="w-4 h-4 mr-2" />
-            Add New Table
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={() => setShowChart(!showChart)}>
+              <BarChart className="w-4 h-4 mr-2" />
+              {showChart ? 'Hide Chart' : 'Show Chart'}
+            </Button>
+            <Button onClick={handleAddTable}>
+              <PlusCircle className="w-4 h-4 mr-2" />
+              Add New Table
+            </Button>
+          </div>
         </div>
+
+        {showChart && (
+          <div className="mb-8">
+            <Card>
+              <FinancialChart incomeData={incomeData} expenseData={expenseData} />
+            </Card>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card className="bg-green-50">
@@ -66,7 +87,7 @@ function App() {
               <DollarSign className="w-8 h-8 text-green-600 mr-3" />
               <div>
                 <p className="text-sm text-gray-600">Total Income</p>
-                <p className="text-2xl font-bold text-gray-900">{formatCurrency(6000)}</p>
+                <p className="text-2xl font-bold text-gray-900">{formatCurrency(totalIncome)}</p>
               </div>
             </div>
           </Card>
@@ -76,17 +97,19 @@ function App() {
               <CreditCard className="w-8 h-8 text-red-600 mr-3" />
               <div>
                 <p className="text-sm text-gray-600">Total Expenses</p>
-                <p className="text-2xl font-bold text-gray-900">{formatCurrency(1900)}</p>
+                <p className="text-2xl font-bold text-gray-900">{formatCurrency(totalExpenses)}</p>
               </div>
             </div>
           </Card>
 
-          <Card className="bg-blue-50">
+          <Card className={netCashFlow >= 0 ? "bg-green-50" : "bg-red-50"}>
             <div className="flex items-center">
-              <Wallet className="w-8 h-8 text-blue-600 mr-3" />
+              <Wallet className={`w-8 h-8 ${netCashFlow >= 0 ? "text-green-600" : "text-red-600"} mr-3`} />
               <div>
                 <p className="text-sm text-gray-600">Net Cash Flow</p>
-                <p className="text-2xl font-bold text-gray-900">{formatCurrency(4100)}</p>
+                <p className={`text-2xl font-bold ${netCashFlow >= 0 ? "text-green-600" : "text-red-600"}`}>
+                  {formatCurrency(netCashFlow)}
+                </p>
               </div>
             </div>
           </Card>

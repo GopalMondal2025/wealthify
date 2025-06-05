@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PlusCircle, DollarSign, CreditCard, Wallet, Plus, PenLine } from 'lucide-react';
 import { Card } from './components/ui/Card';
 import { Button } from './components/ui/Button';
@@ -10,30 +10,36 @@ function App() {
   const [activeTab, setActiveTab] = React.useState<'income' | 'expenses' | 'assets' | 'liabilities'>('income');
   const [customTables, setCustomTables] = React.useState<CustomTable[]>([]);
   const [showNewTableModal, setShowNewTableModal] = React.useState(false);
-
-  // Example data
-  const incomeData: IncomeSource[] = [
+  const [incomeData, setIncomeData] = useState<IncomeSource[]>([
     { id: '1', name: 'Salary', amount: 5000, type: 'salary', frequency: 'monthly' },
     { id: '2', name: 'Investments', amount: 1000, type: 'investment', frequency: 'monthly' },
-  ];
+  ]);
 
-  const expenseData: Expense[] = [
+  const [expenseData, setExpenseData] = useState<Expense[]>([
     { id: '1', name: 'Rent', amount: 1500, category: 'mortgage' },
     { id: '2', name: 'Car Payment', amount: 400, category: 'loan' },
-  ];
+  ]);
 
   const incomeColumns = [
-    { header: 'Name', accessor: 'name' as const },
-    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency },
-    { header: 'Type', accessor: 'type' as const },
-    { header: 'Frequency', accessor: 'frequency' as const },
+    { header: 'Name', accessor: 'name' as const, editable: true },
+    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency, editable: true, type: 'number' },
+    { header: 'Type', accessor: 'type' as const, editable: true },
+    { header: 'Frequency', accessor: 'frequency' as const, editable: true },
   ];
 
   const expenseColumns = [
-    { header: 'Name', accessor: 'name' as const },
-    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency },
-    { header: 'Category', accessor: 'category' as const },
+    { header: 'Name', accessor: 'name' as const, editable: true },
+    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency, editable: true, type: 'number' },
+    { header: 'Category', accessor: 'category' as const, editable: true },
   ];
+
+  const handleIncomeUpdate = (oldItem: IncomeSource, newItem: IncomeSource) => {
+    setIncomeData(incomeData.map(item => item.id === oldItem.id ? newItem : item));
+  };
+
+  const handleExpenseUpdate = (oldItem: Expense, newItem: Expense) => {
+    setExpenseData(expenseData.map(item => item.id === oldItem.id ? newItem : item));
+  };
 
   const handleAddTable = () => {
     setShowNewTableModal(true);
@@ -112,29 +118,23 @@ function App() {
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-medium">Default Income Table</h2>
-                  <Button variant="outline" className="ml-2">
-                    <PenLine className="w-4 h-4 mr-2 text-green-600" />
-                    Edit
-                  </Button>
                 </div>
                 <Table
                   columns={incomeColumns}
                   data={incomeData}
                   onRowClick={(item) => console.log('Clicked:', item)}
+                  onRowUpdate={handleIncomeUpdate}
                 />
                 {getCustomTablesForType('income').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
-                      <Button variant="outline" className="ml-2">
-                        <PenLine className="w-4 h-4 mr-2 text-green-600" />
-                        Edit
-                      </Button>
                     </div>
                     <Table
                       columns={table.columns.map(col => ({
                         header: col.name,
-                        accessor: col.name.toLowerCase() as any
+                        accessor: col.name.toLowerCase() as any,
+                        editable: true
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
@@ -151,29 +151,23 @@ function App() {
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-medium">Default Expenses Table</h2>
-                  <Button variant="outline" className="ml-2">
-                    <PenLine className="w-4 h-4 mr-2 text-green-600" />
-                    Edit
-                  </Button>
                 </div>
                 <Table
                   columns={expenseColumns}
                   data={expenseData}
                   onRowClick={(item) => console.log('Clicked:', item)}
+                  onRowUpdate={handleExpenseUpdate}
                 />
                 {getCustomTablesForType('expenses').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
-                      <Button variant="outline" className="ml-2">
-                        <PenLine className="w-4 h-4 mr-2 text-green-600" />
-                        Edit
-                      </Button>
                     </div>
                     <Table
                       columns={table.columns.map(col => ({
                         header: col.name,
-                        accessor: col.name.toLowerCase() as any
+                        accessor: col.name.toLowerCase() as any,
+                        editable: true
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
@@ -190,24 +184,17 @@ function App() {
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-medium">Assets</h2>
-                  <Button variant="outline" className="ml-2">
-                    <PenLine className="w-4 h-4 mr-2 text-green-600" />
-                    Edit
-                  </Button>
                 </div>
                 {getCustomTablesForType('assets').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
-                      <Button variant="outline" className="ml-2">
-                        <PenLine className="w-4 h-4 mr-2 text-green-600" />
-                        Edit
-                      </Button>
                     </div>
                     <Table
                       columns={table.columns.map(col => ({
                         header: col.name,
-                        accessor: col.name.toLowerCase() as any
+                        accessor: col.name.toLowerCase() as any,
+                        editable: true
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
@@ -224,24 +211,17 @@ function App() {
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-medium">Liabilities</h2>
-                  <Button variant="outline" className="ml-2">
-                    <PenLine className="w-4 h-4 mr-2 text-green-600" />
-                    Edit
-                  </Button>
                 </div>
                 {getCustomTablesForType('liabilities').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
-                      <Button variant="outline" className="ml-2">
-                        <PenLine className="w-4 h-4 mr-2 text-green-600" />
-                        Edit
-                      </Button>
                     </div>
                     <Table
                       columns={table.columns.map(col => ({
                         header: col.name,
-                        accessor: col.name.toLowerCase() as any
+                        accessor: col.name.toLowerCase() as any,
+                        editable: true
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}

@@ -1,18 +1,95 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { PenLine, Check, X } from 'lucide-react';
 
 interface Column<T> {
   header: string;
   accessor: keyof T;
+  type?: 'text' | 'number' | 'select';
+  options?: string[];
   render?: (value: any) => React.ReactNode;
+  editable?: boolean;
 }
 
 interface TableProps<T> {
   columns: Column<T>[];
   data: T[];
   onRowClick?: (item: T) => void;
+  onRowUpdate?: (oldItem: T, newItem: T) => void;
 }
 
-export function Table<T>({ columns, data, onRowClick }: TableProps<T>) {
+export function Table<T>({ columns, data, onRowClick, onRowUpdate }: TableProps<T>) {
+  const [editingCell, setEditingCell] = useState<{ rowIndex: number; column: keyof T } | null>(null);
+  const [editValue, setEditValue] = useState<string>('');
+
+  const handleEditClick = (rowIndex: number, column: keyof T, value: any) => {
+    setEditingCell({ rowIndex, column });
+    setEditValue(String(value));
+  };
+
+  const handleSave = (rowIndex: number, column: keyof T) => {
+    if (!onRowUpdate) return;
+
+    const oldItem = data[rowIndex];
+    const newItem = {
+      ...oldItem,
+      [column]: column === 'amount' ? parseFloat(editValue) : editValue,
+    };
+
+    onRowUpdate(oldItem, newItem);
+    setEditingCell(null);
+  };
+
+  const handleCancel = () => {
+    setEditingCell(null);
+  };
+
+  const renderCell = (item: T, column: Column<T>, rowIndex: number) => {
+    const value = item[column.accessor];
+    const isEditing = editingCell?.rowIndex === rowIndex && editingCell?.column === column.accessor;
+
+    if (isEditing) {
+      return (
+        <div className="flex items-center">
+          <input
+            type={column.type === 'number' ? 'number' : 'text'}
+            value={editValue}
+            onChange={(e) => setEditValue(e.target.value)}
+            className="w-full px-2 py-1 border rounded"
+            autoFocus
+          />
+          <button
+            onClick={() => handleSave(rowIndex, column.accessor)}
+            className="ml-2 text-green-600 hover:text-green-800"
+          >
+            <Check className="w-4 h-4" />
+          </button>
+          <button
+            onClick={handleCancel}
+            className="ml-2 text-red-600 hover:text-red-800"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex items-center justify-between">
+        <span>
+          {column.render ? column.render(value) : String(value)}
+        </span>
+        {column.editable && (
+          <button
+            onClick={() => handleEditClick(rowIndex, column.accessor, value)}
+            className="ml-2 text-green-600 hover:text-green-800 opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            <PenLine className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full divide-y divide-gray-200">
@@ -32,17 +109,15 @@ export function Table<T>({ columns, data, onRowClick }: TableProps<T>) {
           {data.map((item, rowIndex) => (
             <tr
               key={rowIndex}
-              onClick={() => onRowClick?.(item)}
-              className={onRowClick ? 'cursor-pointer hover:bg-gray-50' : ''}
+              onClick={() => !editingCell && onRowClick?.(item)}
+              className={`group ${onRowClick && !editingCell ? 'cursor-pointer hover:bg-gray-50' : ''}`}
             >
               {columns.map((column, colIndex) => (
                 <td
                   key={colIndex}
                   className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
                 >
-                  {column.render
-                    ? column.render(item[column.accessor])
-                    : String(item[column.accessor])}
+                  {renderCell(item, column, rowIndex)}
                 </td>
               ))}
             </tr>

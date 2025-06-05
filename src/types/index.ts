@@ -29,3 +29,14 @@ export interface Liability {
   type: 'mortgage' | 'loan' | 'credit' | 'other';
   interestRate?: number;
 }
+
+export interface CustomTable {
+  id: string;
+  name: string;
+  type: 'income' | 'expenses' | 'assets' | 'liabilities';
+  columns: Array<{
+    name: string;
+    type: 'text' | 'number' | 'date';
+  }>;
+  rows: Array<Record<string, any>>;
+}

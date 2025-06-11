@@ -5,6 +5,7 @@ import { Button } from './components/ui/Button';
 import { Table } from './components/ui/Table';
 import { FinancialChart } from './components/FinancialChart';
 import { NewTableModal } from './components/NewTableModal';
+import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { formatCurrency } from './utils/formatters';
 import type { IncomeSource, Expense, Asset, Liability, CustomTable } from './types';
 
@@ -13,6 +14,14 @@ function App() {
   const [customTables, setCustomTables] = React.useState<CustomTable[]>([]);
   const [showNewTableModal, setShowNewTableModal] = React.useState(false);
   const [showChart, setShowChart] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    isOpen: boolean;
+    type: 'table' | 'row';
+    tableId?: string;
+    tableName?: string;
+    rowIndex?: number;
+    onConfirm?: () => void;
+  }>({ isOpen: false, type: 'table' });
   
   const [incomeData, setIncomeData] = useState<IncomeSource[]>([
     { id: '1', name: 'Salary', amount: 5000, type: 'salary', frequency: '12 months' },
@@ -76,6 +85,22 @@ function App() {
     setLiabilityData(liabilityData.map(item => item.id === oldItem.id ? newItem : item));
   };
 
+  const handleIncomeDelete = (item: IncomeSource) => {
+    setIncomeData(incomeData.filter(income => income.id !== item.id));
+  };
+
+  const handleExpenseDelete = (item: Expense) => {
+    setExpenseData(expenseData.filter(expense => expense.id !== item.id));
+  };
+
+  const handleAssetDelete = (item: Asset) => {
+    setAssetData(assetData.filter(asset => asset.id !== item.id));
+  };
+
+  const handleLiabilityDelete = (item: Liability) => {
+    setLiabilityData(liabilityData.filter(liability => liability.id !== item.id));
+  };
+
   const handleAddIncome = () => {
     const newIncome: IncomeSource = {
       id: Date.now().toString(),
@@ -126,6 +151,22 @@ function App() {
     setCustomTables([...customTables, newTable]);
   };
 
+  const handleDeleteTable = (tableId: string) => {
+    const table = customTables.find(t => t.id === tableId);
+    if (!table) return;
+
+    setDeleteConfirm({
+      isOpen: true,
+      type: 'table',
+      tableId,
+      tableName: table.name,
+      onConfirm: () => {
+        setCustomTables(customTables.filter(t => t.id !== tableId));
+        setDeleteConfirm({ isOpen: false, type: 'table' });
+      }
+    });
+  };
+
   const handleAddRowToCustomTable = (tableId: string) => {
     const table = customTables.find(t => t.id === tableId);
     if (!table) return;
@@ -141,6 +182,28 @@ function App() {
         : t
     );
     setCustomTables(updatedTables);
+  };
+
+  const handleDeleteRowFromCustomTable = (tableId: string, rowIndex: number) => {
+    const table = customTables.find(t => t.id === tableId);
+    if (!table) return;
+
+    setDeleteConfirm({
+      isOpen: true,
+      type: 'row',
+      tableId,
+      tableName: table.name,
+      rowIndex,
+      onConfirm: () => {
+        const updatedTables = customTables.map(t => 
+          t.id === tableId 
+            ? { ...t, rows: t.rows.filter((_, index) => index !== rowIndex) }
+            : t
+        );
+        setCustomTables(updatedTables);
+        setDeleteConfirm({ isOpen: false, type: 'table' });
+      }
+    });
   };
 
   const handleCustomTableUpdate = (tableId: string, oldRow: any, newRow: any) => {
@@ -280,14 +343,24 @@ function App() {
                   data={incomeData}
                   onRowClick={(item) => console.log('Clicked:', item)}
                   onRowUpdate={handleIncomeUpdate}
+                  onRowDelete={handleIncomeDelete}
                   onAddRow={handleAddIncome}
                 />
                 {getCustomTablesForType('income').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
-                      <div className="text-lg font-semibold text-green-600">
-                        Total: {formatCurrency(getTableTotal(table))}
+                      <div className="flex items-center gap-4">
+                        <div className="text-lg font-semibold text-green-600">
+                          Total: {formatCurrency(getTableTotal(table))}
+                        </div>
+                        <Button
+                          variant="outline"
+                          onClick={() => handleDeleteTable(table.id)}
+                          className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                        >
+                          Delete Table
+                        </Button>
                       </div>
                     </div>
                     <Table
@@ -301,6 +374,7 @@ function App() {
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
                       onRowUpdate={(oldRow, newRow) => handleCustomTableUpdate(table.id, oldRow, newRow)}
+                      onRowDelete={(_, rowIndex) => handleDeleteRowFromCustomTable(table.id, rowIndex)}
                       onAddRow={() => handleAddRowToCustomTable(table.id)}
                     />
                   </div>
@@ -320,14 +394,24 @@ function App() {
                   data={expenseData}
                   onRowClick={(item) => console.log('Clicked:', item)}
                   onRowUpdate={handleExpenseUpdate}
+                  onRowDelete={handleExpenseDelete}
                   onAddRow={handleAddExpense}
                 />
                 {getCustomTablesForType('expenses').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
-                      <div className="text-lg font-semibold text-red-600">
-                        Total: {formatCurrency(getTableTotal(table))}
+                      <div className="flex items-center gap-4">
+                        <div className="text-lg font-semibold text-red-600">
+                          Total: {formatCurrency(getTableTotal(table))}
+                        </div>
+                        <Button
+                          variant="outline"
+                          onClick={() => handleDeleteTable(table.id)}
+                          className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                        >
+                          Delete Table
+                        </Button>
                       </div>
                     </div>
                     <Table
@@ -341,6 +425,7 @@ function App() {
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
                       onRowUpdate={(oldRow, newRow) => handleCustomTableUpdate(table.id, oldRow, newRow)}
+                      onRowDelete={(_, rowIndex) => handleDeleteRowFromCustomTable(table.id, rowIndex)}
                       onAddRow={() => handleAddRowToCustomTable(table.id)}
                     />
                   </div>
@@ -360,14 +445,24 @@ function App() {
                   data={assetData}
                   onRowClick={(item) => console.log('Clicked:', item)}
                   onRowUpdate={handleAssetUpdate}
+                  onRowDelete={handleAssetDelete}
                   onAddRow={handleAddAsset}
                 />
                 {getCustomTablesForType('assets').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
-                      <div className="text-lg font-semibold text-blue-600">
-                        Total: {formatCurrency(getTableTotal(table))}
+                      <div className="flex items-center gap-4">
+                        <div className="text-lg font-semibold text-blue-600">
+                          Total: {formatCurrency(getTableTotal(table))}
+                        </div>
+                        <Button
+                          variant="outline"
+                          onClick={() => handleDeleteTable(table.id)}
+                          className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                        >
+                          Delete Table
+                        </Button>
                       </div>
                     </div>
                     <Table
@@ -381,6 +476,7 @@ function App() {
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
                       onRowUpdate={(oldRow, newRow) => handleCustomTableUpdate(table.id, oldRow, newRow)}
+                      onRowDelete={(_, rowIndex) => handleDeleteRowFromCustomTable(table.id, rowIndex)}
                       onAddRow={() => handleAddRowToCustomTable(table.id)}
                     />
                   </div>
@@ -400,14 +496,24 @@ function App() {
                   data={liabilityData}
                   onRowClick={(item) => console.log('Clicked:', item)}
                   onRowUpdate={handleLiabilityUpdate}
+                  onRowDelete={handleLiabilityDelete}
                   onAddRow={handleAddLiability}
                 />
                 {getCustomTablesForType('liabilities').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
-                      <div className="text-lg font-semibold text-red-600">
-                        Total: {formatCurrency(getTableTotal(table))}
+                      <div className="flex items-center gap-4">
+                        <div className="text-lg font-semibold text-red-600">
+                          Total: {formatCurrency(getTableTotal(table))}
+                        </div>
+                        <Button
+                          variant="outline"
+                          onClick={() => handleDeleteTable(table.id)}
+                          className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                        >
+                          Delete Table
+                        </Button>
                       </div>
                     </div>
                     <Table
@@ -421,6 +527,7 @@ function App() {
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
                       onRowUpdate={(oldRow, newRow) => handleCustomTableUpdate(table.id, oldRow, newRow)}
+                      onRowDelete={(_, rowIndex) => handleDeleteRowFromCustomTable(table.id, rowIndex)}
                       onAddRow={() => handleAddRowToCustomTable(table.id)}
                     />
                   </div>
@@ -436,6 +543,20 @@ function App() {
         onClose={() => setShowNewTableModal(false)}
         onCreateTable={handleCreateTable}
         currentTab={activeTab}
+      />
+
+      <ConfirmDialog
+        isOpen={deleteConfirm.isOpen}
+        onClose={() => setDeleteConfirm({ isOpen: false, type: 'table' })}
+        onConfirm={deleteConfirm.onConfirm || (() => {})}
+        title={deleteConfirm.type === 'table' ? 'Delete Table' : 'Delete Row'}
+        message={
+          deleteConfirm.type === 'table'
+            ? `Are you sure you want to delete the table "${deleteConfirm.tableName}"? This action cannot be undone and will permanently remove all data in this table.`
+            : `Are you sure you want to delete this row from "${deleteConfirm.tableName}"? This action cannot be undone.`
+        }
+        confirmText="Delete"
+        confirmVariant="danger"
       />
     </div>
   );

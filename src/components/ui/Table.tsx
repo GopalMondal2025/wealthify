@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PenLine, Check, X, Plus } from 'lucide-react';
+import { PenLine, Check, X, Plus, Trash2 } from 'lucide-react';
 
 interface Column<T> {
   header: string;
@@ -15,11 +15,12 @@ interface TableProps<T> {
   data: T[];
   onRowClick?: (item: T) => void;
   onRowUpdate?: (oldItem: T, newItem: T) => void;
+  onRowDelete?: (item: T, index: number) => void;
   onAddRow?: () => void;
   showAddButton?: boolean;
 }
 
-export function Table<T>({ columns, data, onRowClick, onRowUpdate, onAddRow, showAddButton = true }: TableProps<T>) {
+export function Table<T>({ columns, data, onRowClick, onRowUpdate, onRowDelete, onAddRow, showAddButton = true }: TableProps<T>) {
   const [editingCell, setEditingCell] = useState<{ rowIndex: number; column: keyof T } | null>(null);
   const [editValue, setEditValue] = useState<string>('');
 
@@ -59,6 +60,13 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate, onAddRow, sho
     setEditingCell(null);
   };
 
+  const handleDelete = (item: T, index: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onRowDelete) {
+      onRowDelete(item, index);
+    }
+  };
+
   const renderCell = (item: T, column: Column<T>, rowIndex: number) => {
     const value = item[column.accessor];
     const isEditing = editingCell?.rowIndex === rowIndex && editingCell?.column === column.accessor;
@@ -95,14 +103,16 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate, onAddRow, sho
         <span>
           {column.render ? column.render(value) : String(value)}
         </span>
-        {column.editable && (
-          <button
-            onClick={() => handleEditClick(rowIndex, column.accessor, value)}
-            className="ml-2 text-blue-600 hover:text-blue-800 opacity-0 group-hover:opacity-100 transition-opacity"
-          >
-            <PenLine className="w-4 h-4" />
-          </button>
-        )}
+        <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+          {column.editable && (
+            <button
+              onClick={() => handleEditClick(rowIndex, column.accessor, value)}
+              className="ml-2 text-blue-600 hover:text-blue-800"
+            >
+              <PenLine className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
     );
   };
@@ -121,6 +131,11 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate, onAddRow, sho
                   {column.header}
                 </th>
               ))}
+              {onRowDelete && (
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Actions
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
@@ -138,11 +153,22 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate, onAddRow, sho
                     {renderCell(item, column, rowIndex)}
                   </td>
                 ))}
+                {onRowDelete && (
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <button
+                      onClick={(e) => handleDelete(item, rowIndex, e)}
+                      className="text-red-600 hover:text-red-800 opacity-0 group-hover:opacity-100 transition-opacity"
+                      title="Delete row"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
             {data.length === 0 && (
               <tr>
-                <td colSpan={columns.length} className="px-6 py-8 text-center text-gray-500">
+                <td colSpan={columns.length + (onRowDelete ? 1 : 0)} className="px-6 py-8 text-center text-gray-500">
                   No data available. Click "Add Row" to get started.
                 </td>
               </tr>

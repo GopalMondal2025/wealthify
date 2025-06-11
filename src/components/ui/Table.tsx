@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PenLine, Check, X } from 'lucide-react';
+import { PenLine, Check, X, Plus } from 'lucide-react';
 
 interface Column<T> {
   header: string;
@@ -15,9 +15,11 @@ interface TableProps<T> {
   data: T[];
   onRowClick?: (item: T) => void;
   onRowUpdate?: (oldItem: T, newItem: T) => void;
+  onAddRow?: () => void;
+  showAddButton?: boolean;
 }
 
-export function Table<T>({ columns, data, onRowClick, onRowUpdate }: TableProps<T>) {
+export function Table<T>({ columns, data, onRowClick, onRowUpdate, onAddRow, showAddButton = true }: TableProps<T>) {
   const [editingCell, setEditingCell] = useState<{ rowIndex: number; column: keyof T } | null>(null);
   const [editValue, setEditValue] = useState<string>('');
 
@@ -30,10 +32,12 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate }: TableProps<
     if (!onRowUpdate) return;
 
     const oldItem = data[rowIndex];
-    let newValue = editValue;
+    let newValue: any = editValue;
     
-    if (column === 'amount') {
-      newValue = parseFloat(editValue);
+    // Type conversion based on column type
+    const columnDef = columns.find(col => col.accessor === column);
+    if (columnDef?.type === 'number') {
+      newValue = parseFloat(editValue) || 0;
     } else if (column === 'frequency') {
       // Validate frequency format (e.g., "12 months" or "yearly")
       if (!editValue.match(/^\d+\s+months$|^yearly$/)) {
@@ -66,7 +70,7 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate }: TableProps<
             type={column.type === 'number' ? 'number' : 'text'}
             value={editValue}
             onChange={(e) => setEditValue(e.target.value)}
-            className="w-full px-2 py-1 border rounded"
+            className="w-full px-2 py-1 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
             autoFocus
             placeholder={column.accessor === 'frequency' ? 'e.g., "12 months" or "yearly"' : ''}
           />
@@ -94,7 +98,7 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate }: TableProps<
         {column.editable && (
           <button
             onClick={() => handleEditClick(rowIndex, column.accessor, value)}
-            className="ml-2 text-green-600 hover:text-green-800 opacity-0 group-hover:opacity-100 transition-opacity"
+            className="ml-2 text-blue-600 hover:text-blue-800 opacity-0 group-hover:opacity-100 transition-opacity"
           >
             <PenLine className="w-4 h-4" />
           </button>
@@ -104,39 +108,58 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate }: TableProps<
   };
 
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
-          <tr>
-            {columns.map((column, index) => (
-              <th
-                key={index}
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-              >
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
-          {data.map((item, rowIndex) => (
-            <tr
-              key={rowIndex}
-              onClick={() => !editingCell && onRowClick?.(item)}
-              className={`group ${onRowClick && !editingCell ? 'cursor-pointer hover:bg-gray-50' : ''}`}
-            >
-              {columns.map((column, colIndex) => (
-                <td
-                  key={colIndex}
-                  className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+    <div className="space-y-4">
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50">
+            <tr>
+              {columns.map((column, index) => (
+                <th
+                  key={index}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
-                  {renderCell(item, column, rowIndex)}
-                </td>
+                  {column.header}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {data.map((item, rowIndex) => (
+              <tr
+                key={rowIndex}
+                onClick={() => !editingCell && onRowClick?.(item)}
+                className={`group ${onRowClick && !editingCell ? 'cursor-pointer hover:bg-gray-50' : ''}`}
+              >
+                {columns.map((column, colIndex) => (
+                  <td
+                    key={colIndex}
+                    className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
+                  >
+                    {renderCell(item, column, rowIndex)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            {data.length === 0 && (
+              <tr>
+                <td colSpan={columns.length} className="px-6 py-8 text-center text-gray-500">
+                  No data available. Click "Add Row" to get started.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      
+      {showAddButton && onAddRow && (
+        <button
+          onClick={onAddRow}
+          className="flex items-center px-4 py-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Add Row
+        </button>
+      )}
     </div>
   );
 }

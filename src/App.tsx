@@ -4,6 +4,7 @@ import { Card } from './components/ui/Card';
 import { Button } from './components/ui/Button';
 import { Table } from './components/ui/Table';
 import { FinancialChart } from './components/FinancialChart';
+import { NewTableModal } from './components/NewTableModal';
 import { formatCurrency } from './utils/formatters';
 import type { IncomeSource, Expense, Asset, Liability, CustomTable } from './types';
 
@@ -23,21 +24,40 @@ function App() {
     { id: '2', name: 'Car Payment', amount: 400, category: 'loan' },
   ]);
 
+  const [assetData, setAssetData] = useState<Asset[]>([]);
+  const [liabilityData, setLiabilityData] = useState<Liability[]>([]);
+
   const totalIncome = incomeData.reduce((sum, item) => sum + item.amount, 0);
   const totalExpenses = expenseData.reduce((sum, item) => sum + item.amount, 0);
+  const totalAssets = assetData.reduce((sum, item) => sum + item.value, 0);
+  const totalLiabilities = liabilityData.reduce((sum, item) => sum + item.amount, 0);
   const netCashFlow = totalIncome - totalExpenses;
+  const netWorth = totalAssets - totalLiabilities;
 
   const incomeColumns = [
     { header: 'Name', accessor: 'name' as const, editable: true },
-    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency, editable: true, type: 'number' },
+    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency, editable: true, type: 'number' as const },
     { header: 'Type', accessor: 'type' as const, editable: true },
     { header: 'Frequency', accessor: 'frequency' as const, editable: true },
   ];
 
   const expenseColumns = [
     { header: 'Name', accessor: 'name' as const, editable: true },
-    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency, editable: true, type: 'number' },
+    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency, editable: true, type: 'number' as const },
     { header: 'Category', accessor: 'category' as const, editable: true },
+  ];
+
+  const assetColumns = [
+    { header: 'Name', accessor: 'name' as const, editable: true },
+    { header: 'Value', accessor: 'value' as const, render: formatCurrency, editable: true, type: 'number' as const },
+    { header: 'Type', accessor: 'type' as const, editable: true },
+  ];
+
+  const liabilityColumns = [
+    { header: 'Name', accessor: 'name' as const, editable: true },
+    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency, editable: true, type: 'number' as const },
+    { header: 'Type', accessor: 'type' as const, editable: true },
+    { header: 'Interest Rate', accessor: 'interestRate' as const, editable: true, type: 'number' as const },
   ];
 
   const handleIncomeUpdate = (oldItem: IncomeSource, newItem: IncomeSource) => {
@@ -48,12 +68,110 @@ function App() {
     setExpenseData(expenseData.map(item => item.id === oldItem.id ? newItem : item));
   };
 
-  const handleAddTable = () => {
-    setShowNewTableModal(true);
+  const handleAssetUpdate = (oldItem: Asset, newItem: Asset) => {
+    setAssetData(assetData.map(item => item.id === oldItem.id ? newItem : item));
+  };
+
+  const handleLiabilityUpdate = (oldItem: Liability, newItem: Liability) => {
+    setLiabilityData(liabilityData.map(item => item.id === oldItem.id ? newItem : item));
+  };
+
+  const handleAddIncome = () => {
+    const newIncome: IncomeSource = {
+      id: Date.now().toString(),
+      name: 'New Income',
+      amount: 0,
+      type: 'other',
+      frequency: '12 months'
+    };
+    setIncomeData([...incomeData, newIncome]);
+  };
+
+  const handleAddExpense = () => {
+    const newExpense: Expense = {
+      id: Date.now().toString(),
+      name: 'New Expense',
+      amount: 0,
+      category: 'other'
+    };
+    setExpenseData([...expenseData, newExpense]);
+  };
+
+  const handleAddAsset = () => {
+    const newAsset: Asset = {
+      id: Date.now().toString(),
+      name: 'New Asset',
+      value: 0,
+      type: 'other'
+    };
+    setAssetData([...assetData, newAsset]);
+  };
+
+  const handleAddLiability = () => {
+    const newLiability: Liability = {
+      id: Date.now().toString(),
+      name: 'New Liability',
+      amount: 0,
+      type: 'other',
+      interestRate: 0
+    };
+    setLiabilityData([...liabilityData, newLiability]);
+  };
+
+  const handleCreateTable = (tableData: Omit<CustomTable, 'id'>) => {
+    const newTable: CustomTable = {
+      ...tableData,
+      id: Date.now().toString(),
+    };
+    setCustomTables([...customTables, newTable]);
+  };
+
+  const handleAddRowToCustomTable = (tableId: string) => {
+    const table = customTables.find(t => t.id === tableId);
+    if (!table) return;
+
+    const newRow: Record<string, any> = {};
+    table.columns.forEach(col => {
+      newRow[col.name.toLowerCase()] = col.type === 'number' ? 0 : '';
+    });
+
+    const updatedTables = customTables.map(t => 
+      t.id === tableId 
+        ? { ...t, rows: [...t.rows, newRow] }
+        : t
+    );
+    setCustomTables(updatedTables);
+  };
+
+  const handleCustomTableUpdate = (tableId: string, oldRow: any, newRow: any) => {
+    const updatedTables = customTables.map(table => {
+      if (table.id === tableId) {
+        const updatedRows = table.rows.map(row => 
+          row === oldRow ? newRow : row
+        );
+        return { ...table, rows: updatedRows };
+      }
+      return table;
+    });
+    setCustomTables(updatedTables);
   };
 
   const getCustomTablesForType = (type: 'income' | 'expenses' | 'assets' | 'liabilities') => {
     return customTables.filter(table => table.type === type);
+  };
+
+  const getTableTotal = (table: CustomTable): number => {
+    const amountColumn = table.columns.find(col => 
+      col.name.toLowerCase().includes('amount') || 
+      col.name.toLowerCase().includes('value')
+    );
+    
+    if (!amountColumn) return 0;
+    
+    return table.rows.reduce((sum, row) => {
+      const value = row[amountColumn.name.toLowerCase()];
+      return sum + (typeof value === 'number' ? value : 0);
+    }, 0);
   };
 
   return (
@@ -66,7 +184,7 @@ function App() {
               <BarChart className="w-4 h-4 mr-2" />
               {showChart ? 'Hide Chart' : 'Show Chart'}
             </Button>
-            <Button onClick={handleAddTable}>
+            <Button onClick={() => setShowNewTableModal(true)}>
               <PlusCircle className="w-4 h-4 mr-2" />
               Add New Table
             </Button>
@@ -81,7 +199,7 @@ function App() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card className="bg-green-50">
             <div className="flex items-center">
               <DollarSign className="w-8 h-8 text-green-600 mr-3" />
@@ -113,6 +231,18 @@ function App() {
               </div>
             </div>
           </Card>
+
+          <Card className={netWorth >= 0 ? "bg-blue-50" : "bg-red-50"}>
+            <div className="flex items-center">
+              <DollarSign className={`w-8 h-8 ${netWorth >= 0 ? "text-blue-600" : "text-red-600"} mr-3`} />
+              <div>
+                <p className="text-sm text-gray-600">Net Worth</p>
+                <p className={`text-2xl font-bold ${netWorth >= 0 ? "text-blue-600" : "text-red-600"}`}>
+                  {formatCurrency(netWorth)}
+                </p>
+              </div>
+            </div>
+          </Card>
         </div>
 
         <div className="bg-white rounded-lg shadow">
@@ -140,126 +270,173 @@ function App() {
             {activeTab === 'income' && (
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
-                  <h2 className="text-lg font-medium">Default Income Table</h2>
+                  <h2 className="text-lg font-medium">Income Sources</h2>
+                  <div className="text-lg font-semibold text-green-600">
+                    Total: {formatCurrency(totalIncome)}
+                  </div>
                 </div>
                 <Table
                   columns={incomeColumns}
                   data={incomeData}
                   onRowClick={(item) => console.log('Clicked:', item)}
                   onRowUpdate={handleIncomeUpdate}
+                  onAddRow={handleAddIncome}
                 />
                 {getCustomTablesForType('income').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
+                      <div className="text-lg font-semibold text-green-600">
+                        Total: {formatCurrency(getTableTotal(table))}
+                      </div>
                     </div>
                     <Table
                       columns={table.columns.map(col => ({
                         header: col.name,
                         accessor: col.name.toLowerCase() as any,
-                        editable: true
+                        editable: true,
+                        type: col.type === 'number' ? 'number' as const : 'text' as const,
+                        render: col.type === 'number' ? formatCurrency : undefined
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
+                      onRowUpdate={(oldRow, newRow) => handleCustomTableUpdate(table.id, oldRow, newRow)}
+                      onAddRow={() => handleAddRowToCustomTable(table.id)}
                     />
                   </div>
                 ))}
-                <Button className="mt-4" onClick={() => handleAddTable()}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Income Table
-                </Button>
               </div>
             )}
             {activeTab === 'expenses' && (
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
-                  <h2 className="text-lg font-medium">Default Expenses Table</h2>
+                  <h2 className="text-lg font-medium">Expenses</h2>
+                  <div className="text-lg font-semibold text-red-600">
+                    Total: {formatCurrency(totalExpenses)}
+                  </div>
                 </div>
                 <Table
                   columns={expenseColumns}
                   data={expenseData}
                   onRowClick={(item) => console.log('Clicked:', item)}
                   onRowUpdate={handleExpenseUpdate}
+                  onAddRow={handleAddExpense}
                 />
                 {getCustomTablesForType('expenses').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
+                      <div className="text-lg font-semibold text-red-600">
+                        Total: {formatCurrency(getTableTotal(table))}
+                      </div>
                     </div>
                     <Table
                       columns={table.columns.map(col => ({
                         header: col.name,
                         accessor: col.name.toLowerCase() as any,
-                        editable: true
+                        editable: true,
+                        type: col.type === 'number' ? 'number' as const : 'text' as const,
+                        render: col.type === 'number' ? formatCurrency : undefined
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
+                      onRowUpdate={(oldRow, newRow) => handleCustomTableUpdate(table.id, oldRow, newRow)}
+                      onAddRow={() => handleAddRowToCustomTable(table.id)}
                     />
                   </div>
                 ))}
-                <Button className="mt-4" onClick={() => handleAddTable()}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Expense Table
-                </Button>
               </div>
             )}
             {activeTab === 'assets' && (
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-medium">Assets</h2>
+                  <div className="text-lg font-semibold text-blue-600">
+                    Total: {formatCurrency(totalAssets)}
+                  </div>
                 </div>
+                <Table
+                  columns={assetColumns}
+                  data={assetData}
+                  onRowClick={(item) => console.log('Clicked:', item)}
+                  onRowUpdate={handleAssetUpdate}
+                  onAddRow={handleAddAsset}
+                />
                 {getCustomTablesForType('assets').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
+                      <div className="text-lg font-semibold text-blue-600">
+                        Total: {formatCurrency(getTableTotal(table))}
+                      </div>
                     </div>
                     <Table
                       columns={table.columns.map(col => ({
                         header: col.name,
                         accessor: col.name.toLowerCase() as any,
-                        editable: true
+                        editable: true,
+                        type: col.type === 'number' ? 'number' as const : 'text' as const,
+                        render: col.type === 'number' ? formatCurrency : undefined
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
+                      onRowUpdate={(oldRow, newRow) => handleCustomTableUpdate(table.id, oldRow, newRow)}
+                      onAddRow={() => handleAddRowToCustomTable(table.id)}
                     />
                   </div>
                 ))}
-                <Button className="mt-4" onClick={() => handleAddTable()}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Asset Table
-                </Button>
               </div>
             )}
             {activeTab === 'liabilities' && (
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-medium">Liabilities</h2>
+                  <div className="text-lg font-semibold text-red-600">
+                    Total: {formatCurrency(totalLiabilities)}
+                  </div>
                 </div>
+                <Table
+                  columns={liabilityColumns}
+                  data={liabilityData}
+                  onRowClick={(item) => console.log('Clicked:', item)}
+                  onRowUpdate={handleLiabilityUpdate}
+                  onAddRow={handleAddLiability}
+                />
                 {getCustomTablesForType('liabilities').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-lg font-medium">{table.name}</h2>
+                      <div className="text-lg font-semibold text-red-600">
+                        Total: {formatCurrency(getTableTotal(table))}
+                      </div>
                     </div>
                     <Table
                       columns={table.columns.map(col => ({
                         header: col.name,
                         accessor: col.name.toLowerCase() as any,
-                        editable: true
+                        editable: true,
+                        type: col.type === 'number' ? 'number' as const : 'text' as const,
+                        render: col.type === 'number' ? formatCurrency : undefined
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
+                      onRowUpdate={(oldRow, newRow) => handleCustomTableUpdate(table.id, oldRow, newRow)}
+                      onAddRow={() => handleAddRowToCustomTable(table.id)}
                     />
                   </div>
                 ))}
-                <Button className="mt-4" onClick={() => handleAddTable()}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Liability Table
-                </Button>
               </div>
             )}
           </div>
         </div>
       </div>
+
+      <NewTableModal
+        isOpen={showNewTableModal}
+        onClose={() => setShowNewTableModal(false)}
+        onCreateTable={handleCreateTable}
+        currentTab={activeTab}
+      />
     </div>
   );
 }

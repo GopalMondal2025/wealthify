@@ -18,9 +18,19 @@ interface TableProps<T> {
   onRowDelete?: (item: T, index: number) => void;
   onAddRow?: () => void;
   showAddButton?: boolean;
+  canDeleteRow?: (index: number) => boolean;
 }
 
-export function Table<T>({ columns, data, onRowClick, onRowUpdate, onRowDelete, onAddRow, showAddButton = true }: TableProps<T>) {
+export function Table<T>({ 
+  columns, 
+  data, 
+  onRowClick, 
+  onRowUpdate, 
+  onRowDelete, 
+  onAddRow, 
+  showAddButton = true,
+  canDeleteRow
+}: TableProps<T>) {
   const [editingCell, setEditingCell] = useState<{ rowIndex: number; column: keyof T } | null>(null);
   const [editValue, setEditValue] = useState<string>('');
 
@@ -117,6 +127,12 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate, onRowDelete, 
     );
   };
 
+  const shouldShowDeleteButton = (index: number) => {
+    if (!onRowDelete) return false;
+    if (canDeleteRow) return canDeleteRow(index);
+    return true;
+  };
+
   return (
     <div className="space-y-4">
       <div className="overflow-x-auto">
@@ -155,13 +171,19 @@ export function Table<T>({ columns, data, onRowClick, onRowUpdate, onRowDelete, 
                 ))}
                 {onRowDelete && (
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <button
-                      onClick={(e) => handleDelete(item, rowIndex, e)}
-                      className="text-red-600 hover:text-red-800 opacity-0 group-hover:opacity-100 transition-opacity"
-                      title="Delete row"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {shouldShowDeleteButton(rowIndex) ? (
+                      <button
+                        onClick={(e) => handleDelete(item, rowIndex, e)}
+                        className="text-red-600 hover:text-red-800 opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Delete row"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <span className="text-gray-400" title="Cannot delete default rows">
+                        <Trash2 className="w-4 h-4 opacity-30" />
+                      </span>
+                    )}
                   </td>
                 )}
               </tr>

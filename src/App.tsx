@@ -85,11 +85,21 @@ function App() {
     setLiabilityData(liabilityData.map(item => item.id === oldItem.id ? newItem : item));
   };
 
-  const handleIncomeDelete = (item: IncomeSource) => {
+  const handleIncomeDelete = (item: IncomeSource, index: number) => {
+    // Prevent deletion of first two rows (index 0 and 1)
+    if (index < 2) {
+      alert('Cannot delete default income sources. You can only delete rows you have added.');
+      return;
+    }
     setIncomeData(incomeData.filter(income => income.id !== item.id));
   };
 
-  const handleExpenseDelete = (item: Expense) => {
+  const handleExpenseDelete = (item: Expense, index: number) => {
+    // Prevent deletion of first two rows (index 0 and 1)
+    if (index < 2) {
+      alert('Cannot delete default expenses. You can only delete rows you have added.');
+      return;
+    }
     setExpenseData(expenseData.filter(expense => expense.id !== item.id));
   };
 
@@ -237,6 +247,16 @@ function App() {
     }, 0);
   };
 
+  // Helper function to determine if a row can be deleted
+  const canDeleteRow = (index: number, tableType: 'income' | 'expenses' | 'assets' | 'liabilities') => {
+    // For income and expenses, protect first two rows
+    if (tableType === 'income' || tableType === 'expenses') {
+      return index >= 2;
+    }
+    // For assets and liabilities, all rows can be deleted
+    return true;
+  };
+
   return (
     <div className="min-h-screen bg-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -345,6 +365,7 @@ function App() {
                   onRowUpdate={handleIncomeUpdate}
                   onRowDelete={handleIncomeDelete}
                   onAddRow={handleAddIncome}
+                  canDeleteRow={(index) => canDeleteRow(index, 'income')}
                 />
                 {getCustomTablesForType('income').map(table => (
                   <div key={table.id} className="mt-8">
@@ -396,6 +417,7 @@ function App() {
                   onRowUpdate={handleExpenseUpdate}
                   onRowDelete={handleExpenseDelete}
                   onAddRow={handleAddExpense}
+                  canDeleteRow={(index) => canDeleteRow(index, 'expenses')}
                 />
                 {getCustomTablesForType('expenses').map(table => (
                   <div key={table.id} className="mt-8">

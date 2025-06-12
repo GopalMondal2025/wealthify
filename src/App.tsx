@@ -1,19 +1,34 @@
 import React, { useState } from 'react';
-import { PlusCircle, DollarSign, CreditCard, Wallet, Plus, BarChart } from 'lucide-react';
+import { PlusCircle, DollarSign, CreditCard, Wallet, Plus, BarChart, LogOut, Settings } from 'lucide-react';
 import { Card } from './components/ui/Card';
 import { Button } from './components/ui/Button';
 import { Table } from './components/ui/Table';
 import { FinancialChart } from './components/FinancialChart';
 import { NewTableModal } from './components/NewTableModal';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
+import { AuthForm } from './components/auth/AuthForm';
+import { CurrencySelector } from './components/CurrencySelector';
+import { useAuth } from './hooks/useAuth';
 import { formatCurrency } from './utils/formatters';
 import type { IncomeSource, Expense, Asset, Liability, CustomTable } from './types';
 
+interface Currency {
+  code: string;
+  symbol: string;
+  name: string;
+}
+
 function App() {
+  const { user, loading, signOut } = useAuth();
   const [activeTab, setActiveTab] = React.useState<'income' | 'expenses' | 'assets' | 'liabilities'>('income');
   const [customTables, setCustomTables] = React.useState<CustomTable[]>([]);
   const [showNewTableModal, setShowNewTableModal] = React.useState(false);
   const [showChart, setShowChart] = useState(false);
+  const [selectedCurrency, setSelectedCurrency] = useState<Currency>({
+    code: 'USD',
+    symbol: '$',
+    name: 'US Dollar'
+  });
   const [deleteConfirm, setDeleteConfirm] = useState<{
     isOpen: boolean;
     type: 'table' | 'row';
@@ -36,6 +51,23 @@ function App() {
   const [assetData, setAssetData] = useState<Asset[]>([]);
   const [liabilityData, setLiabilityData] = useState<Liability[]>([]);
 
+  // Show loading spinner while checking auth
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show auth form if not authenticated
+  if (!user) {
+    return <AuthForm />;
+  }
+
   const totalIncome = incomeData.reduce((sum, item) => sum + item.amount, 0);
   const totalExpenses = expenseData.reduce((sum, item) => sum + item.amount, 0);
   const totalAssets = assetData.reduce((sum, item) => sum + item.value, 0);
@@ -43,31 +75,37 @@ function App() {
   const netCashFlow = totalIncome - totalExpenses;
   const netWorth = totalAssets - totalLiabilities;
 
+  const formatCurrencyWithSelected = (amount: number) => formatCurrency(amount, selectedCurrency);
+
   const incomeColumns = [
     { header: 'Name', accessor: 'name' as const, editable: true },
-    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency, editable: true, type: 'number' as const },
+    { header: 'Amount', accessor: 'amount' as const, render: formatCurrencyWithSelected, editable: true, type: 'number' as const },
     { header: 'Type', accessor: 'type' as const, editable: true },
     { header: 'Frequency', accessor: 'frequency' as const, editable: true },
   ];
 
   const expenseColumns = [
     { header: 'Name', accessor: 'name' as const, editable: true },
-    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency, editable: true, type: 'number' as const },
+    { header: 'Amount', accessor: 'amount' as const, render: formatCurrencyWithSelected, editable: true, type: 'number' as const },
     { header: 'Category', accessor: 'category' as const, editable: true },
   ];
 
   const assetColumns = [
     { header: 'Name', accessor: 'name' as const, editable: true },
-    { header: 'Value', accessor: 'value' as const, render: formatCurrency, editable: true, type: 'number' as const },
+    { header: 'Value', accessor: 'value' as const, render: formatCurrencyWithSelected, editable: true, type: 'number' as const },
     { header: 'Type', accessor: 'type' as const, editable: true },
   ];
 
   const liabilityColumns = [
     { header: 'Name', accessor: 'name' as const, editable: true },
-    { header: 'Amount', accessor: 'amount' as const, render: formatCurrency, editable: true, type: 'number' as const },
+    { header: 'Amount', accessor: 'amount' as const, render: formatCurrencyWithSelected, editable: true, type: 'number' as const },
     { header: 'Type', accessor: 'type' as const, editable: true },
     { header: 'Interest Rate', accessor: 'interestRate' as const, editable: true, type: 'number' as const },
   ];
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
 
   const handleIncomeUpdate = (oldItem: IncomeSource, newItem: IncomeSource) => {
     setIncomeData(incomeData.map(item => item.id === oldItem.id ? newItem : item));
@@ -86,7 +124,6 @@ function App() {
   };
 
   const handleIncomeDelete = (item: IncomeSource, index: number) => {
-    // Prevent deletion of first two rows (index 0 and 1)
     if (index < 2) {
       alert('Cannot delete default income sources. You can only delete rows you have added.');
       return;
@@ -95,7 +132,6 @@ function App() {
   };
 
   const handleExpenseDelete = (item: Expense, index: number) => {
-    // Prevent deletion of first two rows (index 0 and 1)
     if (index < 2) {
       alert('Cannot delete default expenses. You can only delete rows you have added.');
       return;
@@ -247,13 +283,10 @@ function App() {
     }, 0);
   };
 
-  // Helper function to determine if a row can be deleted
   const canDeleteRow = (index: number, tableType: 'income' | 'expenses' | 'assets' | 'liabilities') => {
-    // For income and expenses, protect first two rows
     if (tableType === 'income' || tableType === 'expenses') {
       return index >= 2;
     }
-    // For assets and liabilities, all rows can be deleted
     return true;
   };
 
@@ -261,8 +294,15 @@ function App() {
     <div className="min-h-screen bg-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Financial Dashboard</h1>
-          <div className="flex gap-2">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Financial Dashboard</h1>
+            <p className="text-gray-600 mt-1">Welcome back, {user.email}</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <CurrencySelector
+              selectedCurrency={selectedCurrency}
+              onCurrencyChange={setSelectedCurrency}
+            />
             <Button onClick={() => setShowChart(!showChart)}>
               <BarChart className="w-4 h-4 mr-2" />
               {showChart ? 'Hide Chart' : 'Show Chart'}
@@ -271,13 +311,21 @@ function App() {
               <PlusCircle className="w-4 h-4 mr-2" />
               Add New Table
             </Button>
+            <Button variant="outline" onClick={handleSignOut}>
+              <LogOut className="w-4 h-4 mr-2" />
+              Sign Out
+            </Button>
           </div>
         </div>
 
         {showChart && (
           <div className="mb-8">
             <Card>
-              <FinancialChart incomeData={incomeData} expenseData={expenseData} />
+              <FinancialChart 
+                incomeData={incomeData} 
+                expenseData={expenseData}
+                currency={selectedCurrency}
+              />
             </Card>
           </div>
         )}
@@ -288,7 +336,7 @@ function App() {
               <DollarSign className="w-8 h-8 text-green-600 mr-3" />
               <div>
                 <p className="text-sm text-gray-600">Total Income</p>
-                <p className="text-2xl font-bold text-gray-900">{formatCurrency(totalIncome)}</p>
+                <p className="text-2xl font-bold text-gray-900">{formatCurrencyWithSelected(totalIncome)}</p>
               </div>
             </div>
           </Card>
@@ -298,7 +346,7 @@ function App() {
               <CreditCard className="w-8 h-8 text-red-600 mr-3" />
               <div>
                 <p className="text-sm text-gray-600">Total Expenses</p>
-                <p className="text-2xl font-bold text-gray-900">{formatCurrency(totalExpenses)}</p>
+                <p className="text-2xl font-bold text-gray-900">{formatCurrencyWithSelected(totalExpenses)}</p>
               </div>
             </div>
           </Card>
@@ -309,7 +357,7 @@ function App() {
               <div>
                 <p className="text-sm text-gray-600">Net Cash Flow</p>
                 <p className={`text-2xl font-bold ${netCashFlow >= 0 ? "text-green-600" : "text-red-600"}`}>
-                  {formatCurrency(netCashFlow)}
+                  {formatCurrencyWithSelected(netCashFlow)}
                 </p>
               </div>
             </div>
@@ -321,7 +369,7 @@ function App() {
               <div>
                 <p className="text-sm text-gray-600">Net Worth</p>
                 <p className={`text-2xl font-bold ${netWorth >= 0 ? "text-blue-600" : "text-red-600"}`}>
-                  {formatCurrency(netWorth)}
+                  {formatCurrencyWithSelected(netWorth)}
                 </p>
               </div>
             </div>
@@ -355,7 +403,7 @@ function App() {
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-medium">Income Sources</h2>
                   <div className="text-lg font-semibold text-green-600">
-                    Total: {formatCurrency(totalIncome)}
+                    Total: {formatCurrencyWithSelected(totalIncome)}
                   </div>
                 </div>
                 <Table
@@ -373,7 +421,7 @@ function App() {
                       <h2 className="text-lg font-medium">{table.name}</h2>
                       <div className="flex items-center gap-4">
                         <div className="text-lg font-semibold text-green-600">
-                          Total: {formatCurrency(getTableTotal(table))}
+                          Total: {formatCurrencyWithSelected(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"
@@ -390,7 +438,7 @@ function App() {
                         accessor: col.name.toLowerCase() as any,
                         editable: true,
                         type: col.type === 'number' ? 'number' as const : 'text' as const,
-                        render: col.type === 'number' ? formatCurrency : undefined
+                        render: col.type === 'number' ? formatCurrencyWithSelected : undefined
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
@@ -407,7 +455,7 @@ function App() {
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-medium">Expenses</h2>
                   <div className="text-lg font-semibold text-red-600">
-                    Total: {formatCurrency(totalExpenses)}
+                    Total: {formatCurrencyWithSelected(totalExpenses)}
                   </div>
                 </div>
                 <Table
@@ -425,7 +473,7 @@ function App() {
                       <h2 className="text-lg font-medium">{table.name}</h2>
                       <div className="flex items-center gap-4">
                         <div className="text-lg font-semibold text-red-600">
-                          Total: {formatCurrency(getTableTotal(table))}
+                          Total: {formatCurrencyWithSelected(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"
@@ -442,7 +490,7 @@ function App() {
                         accessor: col.name.toLowerCase() as any,
                         editable: true,
                         type: col.type === 'number' ? 'number' as const : 'text' as const,
-                        render: col.type === 'number' ? formatCurrency : undefined
+                        render: col.type === 'number' ? formatCurrencyWithSelected : undefined
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
@@ -459,7 +507,7 @@ function App() {
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-medium">Assets</h2>
                   <div className="text-lg font-semibold text-blue-600">
-                    Total: {formatCurrency(totalAssets)}
+                    Total: {formatCurrencyWithSelected(totalAssets)}
                   </div>
                 </div>
                 <Table
@@ -476,7 +524,7 @@ function App() {
                       <h2 className="text-lg font-medium">{table.name}</h2>
                       <div className="flex items-center gap-4">
                         <div className="text-lg font-semibold text-blue-600">
-                          Total: {formatCurrency(getTableTotal(table))}
+                          Total: {formatCurrencyWithSelected(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"
@@ -493,7 +541,7 @@ function App() {
                         accessor: col.name.toLowerCase() as any,
                         editable: true,
                         type: col.type === 'number' ? 'number' as const : 'text' as const,
-                        render: col.type === 'number' ? formatCurrency : undefined
+                        render: col.type === 'number' ? formatCurrencyWithSelected : undefined
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}
@@ -510,7 +558,7 @@ function App() {
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-medium">Liabilities</h2>
                   <div className="text-lg font-semibold text-red-600">
-                    Total: {formatCurrency(totalLiabilities)}
+                    Total: {formatCurrencyWithSelected(totalLiabilities)}
                   </div>
                 </div>
                 <Table
@@ -527,7 +575,7 @@ function App() {
                       <h2 className="text-lg font-medium">{table.name}</h2>
                       <div className="flex items-center gap-4">
                         <div className="text-lg font-semibold text-red-600">
-                          Total: {formatCurrency(getTableTotal(table))}
+                          Total: {formatCurrencyWithSelected(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"
@@ -544,7 +592,7 @@ function App() {
                         accessor: col.name.toLowerCase() as any,
                         editable: true,
                         type: col.type === 'number' ? 'number' as const : 'text' as const,
-                        render: col.type === 'number' ? formatCurrency : undefined
+                        render: col.type === 'number' ? formatCurrencyWithSelected : undefined
                       }))}
                       data={table.rows}
                       onRowClick={(item) => console.log('Clicked:', item)}

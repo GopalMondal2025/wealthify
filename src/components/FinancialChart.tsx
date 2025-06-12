@@ -3,12 +3,19 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import { IncomeSource, Expense } from '../types';
 import { formatCurrency } from '../utils/formatters';
 
+interface Currency {
+  code: string;
+  symbol: string;
+  name: string;
+}
+
 interface FinancialChartProps {
   incomeData: IncomeSource[];
   expenseData: Expense[];
+  currency: Currency;
 }
 
-export const FinancialChart: React.FC<FinancialChartProps> = ({ incomeData, expenseData }) => {
+export const FinancialChart: React.FC<FinancialChartProps> = ({ incomeData, expenseData, currency }) => {
   const totalIncome = incomeData.reduce((sum, item) => sum + item.amount, 0);
   const totalExpenses = expenseData.reduce((sum, item) => sum + item.amount, 0);
   const netCashFlow = totalIncome - totalExpenses;
@@ -25,8 +32,8 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({ incomeData, expe
         <BarChart data={data}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="name" />
-          <YAxis tickFormatter={(value) => formatCurrency(value)} />
-          <Tooltip formatter={(value) => formatCurrency(Number(value))} />
+          <YAxis tickFormatter={(value) => formatCurrency(value, currency)} />
+          <Tooltip formatter={(value) => formatCurrency(Number(value), currency)} />
           <Legend />
           <Bar dataKey="amount" fill="#4F46E5" />
         </BarChart>

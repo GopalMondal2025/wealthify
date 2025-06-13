@@ -80,7 +80,7 @@ export const NewTableModal: React.FC<NewTableModalProps> = ({
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="Create New Table">
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-6">
         <Input
           label="Table Name"
           value={tableName}
@@ -90,36 +90,36 @@ export const NewTableModal: React.FC<NewTableModalProps> = ({
         />
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-semibold text-white/90 mb-3">
             Columns
           </label>
-          <div className="space-y-2">
+          <div className="space-y-3">
             {columns.map((column, index) => (
-              <div key={index} className="flex items-center space-x-2">
+              <div key={index} className="flex items-center space-x-3">
                 <input
                   type="text"
                   value={column.name}
                   onChange={(e) => updateColumn(index, 'name', e.target.value)}
                   placeholder="Column name"
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 px-4 py-3 glass-input rounded-xl text-white placeholder-white/60"
                   required
                 />
                 <select
                   value={column.type}
                   onChange={(e) => updateColumn(index, 'type', e.target.value as 'text' | 'number' | 'date')}
-                  className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="px-4 py-3 glass-input rounded-xl text-white bg-transparent"
                 >
-                  <option value="text">Text</option>
-                  <option value="number">Number</option>
-                  <option value="date">Date</option>
+                  <option value="text" className="bg-gray-800">Text</option>
+                  <option value="number" className="bg-gray-800">Number</option>
+                  <option value="date" className="bg-gray-800">Date</option>
                 </select>
                 {columns.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeColumn(index)}
-                    className="text-red-600 hover:text-red-800"
+                    className="text-red-400 hover:text-red-300 p-2 hover:bg-red-400/20 rounded-lg transition-colors"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-5 h-5" />
                   </button>
                 )}
               </div>
@@ -128,14 +128,14 @@ export const NewTableModal: React.FC<NewTableModalProps> = ({
           <button
             type="button"
             onClick={addColumn}
-            className="mt-2 flex items-center text-blue-600 hover:text-blue-800"
+            className="mt-4 flex items-center text-green-400 hover:text-green-300 font-medium transition-colors"
           >
-            <Plus className="w-4 h-4 mr-1" />
+            <Plus className="w-4 h-4 mr-2" />
             Add Column
           </button>
         </div>
 
-        <div className="flex justify-end space-x-2 pt-4">
+        <div className="flex justify-end space-x-3 pt-4">
           <Button type="button" variant="outline" onClick={handleClose}>
             Cancel
           </Button>

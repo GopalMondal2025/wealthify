@@ -26,16 +26,53 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({ incomeData, expe
     { name: 'Net Cash Flow', amount: netCashFlow },
   ];
 
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="glass-card p-4 rounded-xl border border-white/20">
+          <p className="text-white font-semibold">{label}</p>
+          <p className="text-green-300 font-bold">
+            {formatCurrency(payload[0].value, currency)}
+          </p>
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className="h-96 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="name" />
-          <YAxis tickFormatter={(value) => formatCurrency(value, currency)} />
-          <Tooltip formatter={(value) => formatCurrency(Number(value), currency)} />
-          <Legend />
-          <Bar dataKey="amount" fill="#4F46E5" />
+        <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+          <defs>
+            <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#4CAF50" />
+              <stop offset="50%" stopColor="#8BC34A" />
+              <stop offset="100%" stopColor="#FFEB3B" />
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+          <XAxis 
+            dataKey="name" 
+            tick={{ fill: 'white', fontSize: 12 }}
+            axisLine={{ stroke: 'rgba(255,255,255,0.2)' }}
+          />
+          <YAxis 
+            tickFormatter={(value) => formatCurrency(value, currency)}
+            tick={{ fill: 'white', fontSize: 12 }}
+            axisLine={{ stroke: 'rgba(255,255,255,0.2)' }}
+          />
+          <Tooltip content={<CustomTooltip />} />
+          <Legend 
+            wrapperStyle={{ color: 'white' }}
+          />
+          <Bar 
+            dataKey="amount" 
+            fill="url(#barGradient)"
+            radius={[8, 8, 0, 0]}
+            stroke="rgba(255,255,255,0.2)"
+            strokeWidth={1}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

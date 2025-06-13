@@ -40,7 +40,7 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
   return (
     <div className="relative">
       <Button
-        variant="outline"
+        variant="glass"
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center space-x-2"
       >
@@ -54,26 +54,26 @@ export const CurrencySelector: React.FC<CurrencySelectorProps> = ({
             className="fixed inset-0 z-10" 
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-20 max-h-80 overflow-y-auto transition-colors duration-300">
+          <div className="absolute right-0 mt-2 w-64 glass-card rounded-2xl shadow-2xl z-20 max-h-80 overflow-y-auto">
             <div className="p-2">
-              <div className="text-sm font-medium text-gray-700 dark:text-gray-300 px-3 py-2 border-b border-gray-200 dark:border-gray-700">
+              <div className="text-sm font-semibold text-white/90 px-4 py-3 border-b border-white/10">
                 Select Currency
               </div>
               {currencies.map((currency) => (
                 <button
                   key={currency.code}
                   onClick={() => handleCurrencySelect(currency)}
-                  className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md transition-colors duration-200"
+                  className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-white/10 rounded-xl transition-all duration-200 m-1"
                 >
                   <div className="flex items-center space-x-3">
-                    <span className="font-mono text-lg">{currency.symbol}</span>
+                    <span className="font-mono text-lg text-yellow-300">{currency.symbol}</span>
                     <div>
-                      <div className="font-medium text-gray-900 dark:text-white">{currency.code}</div>
-                      <div className="text-sm text-gray-500 dark:text-gray-400">{currency.name}</div>
+                      <div className="font-semibold text-white">{currency.code}</div>
+                      <div className="text-sm text-white/70">{currency.name}</div>
                     </div>
                   </div>
                   {selectedCurrency.code === currency.code && (
-                    <Check className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    <Check className="w-4 h-4 text-green-400" />
                   )}
                 </button>
               ))}

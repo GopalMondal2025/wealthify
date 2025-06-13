@@ -8,6 +8,7 @@ import { NewTableModal } from './components/NewTableModal';
 import { ConfirmDialog } from './components/ui/ConfirmDialog';
 import { AuthForm } from './components/auth/AuthForm';
 import { CurrencySelector } from './components/CurrencySelector';
+import { ThemeToggle } from './components/ui/ThemeToggle';
 import { useAuth } from './hooks/useAuth';
 import { formatCurrency } from './utils/formatters';
 import type { IncomeSource, Expense, Asset, Liability, CustomTable } from './types';
@@ -54,10 +55,10 @@ function App() {
   // Show loading spinner while checking auth
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex items-center justify-center transition-colors duration-300">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
+          <p className="text-gray-600 dark:text-gray-400">Loading...</p>
         </div>
       </div>
     );
@@ -291,14 +292,15 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Financial Dashboard</h1>
-            <p className="text-gray-600 mt-1">Welcome back, {user.email}</p>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white transition-colors duration-300">Financial Dashboard</h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-1 transition-colors duration-300">Welcome back, {user.email}</p>
           </div>
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <CurrencySelector
               selectedCurrency={selectedCurrency}
               onCurrencyChange={setSelectedCurrency}
@@ -331,44 +333,44 @@ function App() {
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card className="bg-green-50">
+          <Card className="bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800">
             <div className="flex items-center">
-              <DollarSign className="w-8 h-8 text-green-600 mr-3" />
+              <DollarSign className="w-8 h-8 text-green-600 dark:text-green-400 mr-3" />
               <div>
-                <p className="text-sm text-gray-600">Total Income</p>
-                <p className="text-2xl font-bold text-gray-900">{formatCurrencyWithSelected(totalIncome)}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Total Income</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{formatCurrencyWithSelected(totalIncome)}</p>
               </div>
             </div>
           </Card>
 
-          <Card className="bg-red-50">
+          <Card className="bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800">
             <div className="flex items-center">
-              <CreditCard className="w-8 h-8 text-red-600 mr-3" />
+              <CreditCard className="w-8 h-8 text-red-600 dark:text-red-400 mr-3" />
               <div>
-                <p className="text-sm text-gray-600">Total Expenses</p>
-                <p className="text-2xl font-bold text-gray-900">{formatCurrencyWithSelected(totalExpenses)}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Total Expenses</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{formatCurrencyWithSelected(totalExpenses)}</p>
               </div>
             </div>
           </Card>
 
-          <Card className={netCashFlow >= 0 ? "bg-green-50" : "bg-red-50"}>
+          <Card className={`${netCashFlow >= 0 ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"}`}>
             <div className="flex items-center">
-              <Wallet className={`w-8 h-8 ${netCashFlow >= 0 ? "text-green-600" : "text-red-600"} mr-3`} />
+              <Wallet className={`w-8 h-8 ${netCashFlow >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"} mr-3`} />
               <div>
-                <p className="text-sm text-gray-600">Net Cash Flow</p>
-                <p className={`text-2xl font-bold ${netCashFlow >= 0 ? "text-green-600" : "text-red-600"}`}>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Net Cash Flow</p>
+                <p className={`text-2xl font-bold ${netCashFlow >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
                   {formatCurrencyWithSelected(netCashFlow)}
                 </p>
               </div>
             </div>
           </Card>
 
-          <Card className={netWorth >= 0 ? "bg-blue-50" : "bg-red-50"}>
+          <Card className={`${netWorth >= 0 ? "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800" : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"}`}>
             <div className="flex items-center">
-              <DollarSign className={`w-8 h-8 ${netWorth >= 0 ? "text-blue-600" : "text-red-600"} mr-3`} />
+              <DollarSign className={`w-8 h-8 ${netWorth >= 0 ? "text-blue-600 dark:text-blue-400" : "text-red-600 dark:text-red-400"} mr-3`} />
               <div>
-                <p className="text-sm text-gray-600">Net Worth</p>
-                <p className={`text-2xl font-bold ${netWorth >= 0 ? "text-blue-600" : "text-red-600"}`}>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Net Worth</p>
+                <p className={`text-2xl font-bold ${netWorth >= 0 ? "text-blue-600 dark:text-blue-400" : "text-red-600 dark:text-red-400"}`}>
                   {formatCurrencyWithSelected(netWorth)}
                 </p>
               </div>
@@ -376,18 +378,18 @@ function App() {
           </Card>
         </div>
 
-        <div className="bg-white rounded-lg shadow">
-          <div className="border-b border-gray-200">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow transition-colors duration-300">
+          <div className="border-b border-gray-200 dark:border-gray-700">
             <nav className="flex -mb-px">
               {(['income', 'expenses', 'assets', 'liabilities'] as const).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`
-                    py-4 px-6 text-sm font-medium capitalize
+                    py-4 px-6 text-sm font-medium capitalize transition-colors duration-300
                     ${activeTab === tab
-                      ? 'border-b-2 border-blue-500 text-blue-600'
-                      : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                      ? 'border-b-2 border-blue-500 text-blue-600 dark:text-blue-400'
+                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'
                     }
                   `}
                 >
@@ -401,8 +403,8 @@ function App() {
             {activeTab === 'income' && (
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
-                  <h2 className="text-lg font-medium">Income Sources</h2>
-                  <div className="text-lg font-semibold text-green-600">
+                  <h2 className="text-lg font-medium text-gray-900 dark:text-white">Income Sources</h2>
+                  <div className="text-lg font-semibold text-green-600 dark:text-green-400">
                     Total: {formatCurrencyWithSelected(totalIncome)}
                   </div>
                 </div>
@@ -418,15 +420,15 @@ function App() {
                 {getCustomTablesForType('income').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
-                      <h2 className="text-lg font-medium">{table.name}</h2>
+                      <h2 className="text-lg font-medium text-gray-900 dark:text-white">{table.name}</h2>
                       <div className="flex items-center gap-4">
-                        <div className="text-lg font-semibold text-green-600">
+                        <div className="text-lg font-semibold text-green-600 dark:text-green-400">
                           Total: {formatCurrencyWithSelected(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"
                           onClick={() => handleDeleteTable(table.id)}
-                          className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                          className="text-red-600 hover:text-red-800 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
                         >
                           Delete Table
                         </Button>
@@ -453,8 +455,8 @@ function App() {
             {activeTab === 'expenses' && (
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
-                  <h2 className="text-lg font-medium">Expenses</h2>
-                  <div className="text-lg font-semibold text-red-600">
+                  <h2 className="text-lg font-medium text-gray-900 dark:text-white">Expenses</h2>
+                  <div className="text-lg font-semibold text-red-600 dark:text-red-400">
                     Total: {formatCurrencyWithSelected(totalExpenses)}
                   </div>
                 </div>
@@ -470,15 +472,15 @@ function App() {
                 {getCustomTablesForType('expenses').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
-                      <h2 className="text-lg font-medium">{table.name}</h2>
+                      <h2 className="text-lg font-medium text-gray-900 dark:text-white">{table.name}</h2>
                       <div className="flex items-center gap-4">
-                        <div className="text-lg font-semibold text-red-600">
+                        <div className="text-lg font-semibold text-red-600 dark:text-red-400">
                           Total: {formatCurrencyWithSelected(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"
                           onClick={() => handleDeleteTable(table.id)}
-                          className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                          className="text-red-600 hover:text-red-800 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
                         >
                           Delete Table
                         </Button>
@@ -505,8 +507,8 @@ function App() {
             {activeTab === 'assets' && (
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
-                  <h2 className="text-lg font-medium">Assets</h2>
-                  <div className="text-lg font-semibold text-blue-600">
+                  <h2 className="text-lg font-medium text-gray-900 dark:text-white">Assets</h2>
+                  <div className="text-lg font-semibold text-blue-600 dark:text-blue-400">
                     Total: {formatCurrencyWithSelected(totalAssets)}
                   </div>
                 </div>
@@ -521,15 +523,15 @@ function App() {
                 {getCustomTablesForType('assets').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
-                      <h2 className="text-lg font-medium">{table.name}</h2>
+                      <h2 className="text-lg font-medium text-gray-900 dark:text-white">{table.name}</h2>
                       <div className="flex items-center gap-4">
-                        <div className="text-lg font-semibold text-blue-600">
+                        <div className="text-lg font-semibold text-blue-600 dark:text-blue-400">
                           Total: {formatCurrencyWithSelected(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"
                           onClick={() => handleDeleteTable(table.id)}
-                          className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                          className="text-red-600 hover:text-red-800 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
                         >
                           Delete Table
                         </Button>
@@ -556,8 +558,8 @@ function App() {
             {activeTab === 'liabilities' && (
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
-                  <h2 className="text-lg font-medium">Liabilities</h2>
-                  <div className="text-lg font-semibold text-red-600">
+                  <h2 className="text-lg font-medium text-gray-900 dark:text-white">Liabilities</h2>
+                  <div className="text-lg font-semibold text-red-600 dark:text-red-400">
                     Total: {formatCurrencyWithSelected(totalLiabilities)}
                   </div>
                 </div>
@@ -572,15 +574,15 @@ function App() {
                 {getCustomTablesForType('liabilities').map(table => (
                   <div key={table.id} className="mt-8">
                     <div className="flex justify-between items-center mb-4">
-                      <h2 className="text-lg font-medium">{table.name}</h2>
+                      <h2 className="text-lg font-medium text-gray-900 dark:text-white">{table.name}</h2>
                       <div className="flex items-center gap-4">
-                        <div className="text-lg font-semibold text-red-600">
+                        <div className="text-lg font-semibold text-red-600 dark:text-red-400">
                           Total: {formatCurrencyWithSelected(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"
                           onClick={() => handleDeleteTable(table.id)}
-                          className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                          className="text-red-600 hover:text-red-800 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
                         >
                           Delete Table
                         </Button>

@@ -10,7 +10,7 @@ import { AuthForm } from './components/auth/AuthForm';
 import { CurrencySelector } from './components/CurrencySelector';
 import { ThemeToggle } from './components/ui/ThemeToggle';
 import { useAuth } from './hooks/useAuth';
-import { formatCurrency, formatCurrencyWithMillions } from './utils/formatters';
+import { formatCurrency, formatCurrencyWithMillions, getResponsiveTextSize } from './utils/formatters';
 import type { IncomeSource, Expense, Asset, Liability, CustomTable } from './types';
 
 interface Currency {
@@ -350,9 +350,11 @@ function App() {
               <div className="p-3 rounded-full bg-green-400/20 mr-4">
                 <TrendingUp className="w-8 h-8 text-green-300" />
               </div>
-              <div>
+              <div className="flex-1 min-w-0">
                 <p className="text-sm text-white/70 font-medium">Total Income</p>
-                <p className="text-2xl font-bold text-white">{formatCurrencyWithSelectedMillions(totalIncome)}</p>
+                <p className={`${getResponsiveTextSize(totalIncome)} font-bold text-white break-words`}>
+                  {formatCurrencyWithSelectedMillions(totalIncome)}
+                </p>
               </div>
             </div>
           </Card>
@@ -362,9 +364,11 @@ function App() {
               <div className="p-3 rounded-full bg-yellow-400/20 mr-4">
                 <CreditCard className="w-8 h-8 text-yellow-300" />
               </div>
-              <div>
+              <div className="flex-1 min-w-0">
                 <p className="text-sm text-white/70 font-medium">Total Expenses</p>
-                <p className="text-2xl font-bold text-white">{formatCurrencyWithSelectedMillions(totalExpenses)}</p>
+                <p className={`${getResponsiveTextSize(totalExpenses)} font-bold text-white break-words`}>
+                  {formatCurrencyWithSelectedMillions(totalExpenses)}
+                </p>
               </div>
             </div>
           </Card>
@@ -374,9 +378,9 @@ function App() {
               <div className={`p-3 rounded-full ${netCashFlow >= 0 ? "bg-green-400/20" : "bg-yellow-400/20"} mr-4`}>
                 <Wallet className={`w-8 h-8 ${netCashFlow >= 0 ? "text-green-300" : "text-yellow-300"}`} />
               </div>
-              <div>
+              <div className="flex-1 min-w-0">
                 <p className="text-sm text-white/70 font-medium">Net Cash Flow</p>
-                <p className={`text-2xl font-bold ${netCashFlow >= 0 ? "text-green-300" : "text-yellow-300"}`}>
+                <p className={`${getResponsiveTextSize(netCashFlow)} font-bold ${netCashFlow >= 0 ? "text-green-300" : "text-yellow-300"} break-words`}>
                   {formatCurrencyWithSelectedMillions(netCashFlow)}
                 </p>
               </div>
@@ -388,9 +392,9 @@ function App() {
               <div className={`p-3 rounded-full ${netWorth >= 0 ? "bg-green-400/20" : "bg-yellow-400/20"} mr-4`}>
                 <Coins className={`w-8 h-8 ${netWorth >= 0 ? "text-green-300" : "text-yellow-300"}`} />
               </div>
-              <div>
+              <div className="flex-1 min-w-0">
                 <p className="text-sm text-white/70 font-medium">Net Worth</p>
-                <p className={`text-2xl font-bold ${netWorth >= 0 ? "text-green-300" : "text-yellow-300"}`}>
+                <p className={`${getResponsiveTextSize(netWorth)} font-bold ${netWorth >= 0 ? "text-green-300" : "text-yellow-300"} break-words`}>
                   {formatCurrencyWithSelectedMillions(netWorth)}
                 </p>
               </div>

@@ -32,6 +32,22 @@ export const formatCurrencyWithMillions = (amount: number, currency: Currency = 
   }).format(amount);
 };
 
+// Helper function to determine text size based on number length
+export const getResponsiveTextSize = (amount: number): string => {
+  const absAmount = Math.abs(amount);
+  const numString = Math.floor(absAmount).toString();
+  
+  if (numString.length >= 8) {
+    return 'text-lg'; // 8+ digits (10M+)
+  } else if (numString.length >= 7) {
+    return 'text-xl'; // 7 digits (1M-9.9M)
+  } else if (numString.length >= 6) {
+    return 'text-xl'; // 6 digits (100K-999K)
+  } else {
+    return 'text-2xl'; // 5 digits or less
+  }
+};
+
 export const calculateTotal = (items: { amount: number }[]): number => {
   return items.reduce((sum, item) => sum + item.amount, 0);
 };

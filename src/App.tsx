@@ -10,7 +10,7 @@ import { AuthForm } from './components/auth/AuthForm';
 import { CurrencySelector } from './components/CurrencySelector';
 import { ThemeToggle } from './components/ui/ThemeToggle';
 import { useAuth } from './hooks/useAuth';
-import { formatCurrency } from './utils/formatters';
+import { formatCurrency, formatCurrencyWithMillions } from './utils/formatters';
 import type { IncomeSource, Expense, Asset, Liability, CustomTable } from './types';
 
 interface Currency {
@@ -80,6 +80,7 @@ function App() {
   const netWorth = totalAssets - totalLiabilities;
 
   const formatCurrencyWithSelected = (amount: number) => formatCurrency(amount, selectedCurrency);
+  const formatCurrencyWithSelectedMillions = (amount: number) => formatCurrencyWithMillions(amount, selectedCurrency);
 
   const incomeColumns = [
     { header: 'Name', accessor: 'name' as const, editable: true },
@@ -351,7 +352,7 @@ function App() {
               </div>
               <div>
                 <p className="text-sm text-white/70 font-medium">Total Income</p>
-                <p className="text-2xl font-bold text-white">{formatCurrencyWithSelected(totalIncome)}</p>
+                <p className="text-2xl font-bold text-white">{formatCurrencyWithSelectedMillions(totalIncome)}</p>
               </div>
             </div>
           </Card>
@@ -363,7 +364,7 @@ function App() {
               </div>
               <div>
                 <p className="text-sm text-white/70 font-medium">Total Expenses</p>
-                <p className="text-2xl font-bold text-white">{formatCurrencyWithSelected(totalExpenses)}</p>
+                <p className="text-2xl font-bold text-white">{formatCurrencyWithSelectedMillions(totalExpenses)}</p>
               </div>
             </div>
           </Card>
@@ -376,7 +377,7 @@ function App() {
               <div>
                 <p className="text-sm text-white/70 font-medium">Net Cash Flow</p>
                 <p className={`text-2xl font-bold ${netCashFlow >= 0 ? "text-green-300" : "text-yellow-300"}`}>
-                  {formatCurrencyWithSelected(netCashFlow)}
+                  {formatCurrencyWithSelectedMillions(netCashFlow)}
                 </p>
               </div>
             </div>
@@ -390,7 +391,7 @@ function App() {
               <div>
                 <p className="text-sm text-white/70 font-medium">Net Worth</p>
                 <p className={`text-2xl font-bold ${netWorth >= 0 ? "text-green-300" : "text-yellow-300"}`}>
-                  {formatCurrencyWithSelected(netWorth)}
+                  {formatCurrencyWithSelectedMillions(netWorth)}
                 </p>
               </div>
             </div>
@@ -427,7 +428,7 @@ function App() {
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-bold text-white money-gradient-text">Income Sources</h2>
                   <div className="text-xl font-bold text-green-300">
-                    Total: {formatCurrencyWithSelected(totalIncome)}
+                    Total: {formatCurrencyWithSelectedMillions(totalIncome)}
                   </div>
                 </div>
                 <Table
@@ -445,7 +446,7 @@ function App() {
                       <h2 className="text-xl font-bold text-white money-gradient-text">{table.name}</h2>
                       <div className="flex items-center gap-4">
                         <div className="text-xl font-bold text-green-300">
-                          Total: {formatCurrencyWithSelected(getTableTotal(table))}
+                          Total: {formatCurrencyWithSelectedMillions(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"
@@ -479,7 +480,7 @@ function App() {
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-bold text-white money-gradient-text">Expenses</h2>
                   <div className="text-xl font-bold text-yellow-300">
-                    Total: {formatCurrencyWithSelected(totalExpenses)}
+                    Total: {formatCurrencyWithSelectedMillions(totalExpenses)}
                   </div>
                 </div>
                 <Table
@@ -497,7 +498,7 @@ function App() {
                       <h2 className="text-xl font-bold text-white money-gradient-text">{table.name}</h2>
                       <div className="flex items-center gap-4">
                         <div className="text-xl font-bold text-yellow-300">
-                          Total: {formatCurrencyWithSelected(getTableTotal(table))}
+                          Total: {formatCurrencyWithSelectedMillions(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"
@@ -531,7 +532,7 @@ function App() {
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-bold text-white money-gradient-text">Assets</h2>
                   <div className="text-xl font-bold text-green-300">
-                    Total: {formatCurrencyWithSelected(totalAssets)}
+                    Total: {formatCurrencyWithSelectedMillions(totalAssets)}
                   </div>
                 </div>
                 <Table
@@ -548,7 +549,7 @@ function App() {
                       <h2 className="text-xl font-bold text-white money-gradient-text">{table.name}</h2>
                       <div className="flex items-center gap-4">
                         <div className="text-xl font-bold text-green-300">
-                          Total: {formatCurrencyWithSelected(getTableTotal(table))}
+                          Total: {formatCurrencyWithSelectedMillions(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"
@@ -582,7 +583,7 @@ function App() {
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-bold text-white money-gradient-text">Liabilities</h2>
                   <div className="text-xl font-bold text-yellow-300">
-                    Total: {formatCurrencyWithSelected(totalLiabilities)}
+                    Total: {formatCurrencyWithSelectedMillions(totalLiabilities)}
                   </div>
                 </div>
                 <Table
@@ -599,7 +600,7 @@ function App() {
                       <h2 className="text-xl font-bold text-white money-gradient-text">{table.name}</h2>
                       <div className="flex items-center gap-4">
                         <div className="text-xl font-bold text-yellow-300">
-                          Total: {formatCurrencyWithSelected(getTableTotal(table))}
+                          Total: {formatCurrencyWithSelectedMillions(getTableTotal(table))}
                         </div>
                         <Button
                           variant="outline"

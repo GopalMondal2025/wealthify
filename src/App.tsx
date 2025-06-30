@@ -61,7 +61,7 @@ function App() {
             <div className="animate-spin rounded-full h-16 w-16 border-4 border-green-400/30 border-t-green-400 mx-auto mb-4"></div>
             <Coins className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-green-400" />
           </div>
-          <p className="text-white/80 text-lg">Loading your wealth dashboard...</p>
+          <p className="text-white/80 text-lg">Loading your Wealthify dashboard...</p>
         </div>
       </div>
     );
@@ -308,7 +308,7 @@ function App() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-4xl font-bold text-white mb-2 money-gradient-text">Wealth Dashboard</h1>
+            <h1 className="text-4xl font-bold text-white mb-2 money-gradient-text">Wealthify</h1>
             <p className="text-white/80 text-lg">Welcome back, <span className="text-green-300 font-semibold">{user.email}</span></p>
           </div>
           <div className="flex items-center gap-4">
